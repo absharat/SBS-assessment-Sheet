@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نموذج التقييم الذاتي للحوكمة - SBS</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f7f9fa;
+      padding: 20px;
+      direction: rtl;
+    }
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .readonly {
+      background-color: #f3f3f3;
+    }
+    .ranking {
+      font-weight: bold;
+      margin-top: 5px;
+    }
+    .excellent { color: green; }
+    .average { color: orange; }
+    .poor { color: red; }
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .gov-section {
+      background: #f0f8ff;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px dashed #999;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📊 نموذج التقييم الذاتي للحوكمة - SBS</h2>
+    <form oninput="calculateScores()">
+      <div class="gov-section">
+        <h3>📋 المؤشرات المالية:</h3>
+
+        <label>إجمالي المصاريف (ريال):</label>
+        <input type="number" id="total_expenses">
+
+        <label>المصاريف الإدارية (ريال):</label>
+        <input type="number" id="admin_expenses">
+
+        <label>نسبة المصاريف الإدارية (%):</label>
+        <input type="text" id="admin_ratio" class="readonly" readonly>
+        <div id="admin_rank" class="ranking"></div>
+
+        <label>مصاريف البرامج والأنشطة (ريال):</label>
+        <input type="number" id="program_expenses">
+
+        <label>نسبة البرامج والأنشطة (%):</label>
+        <input type="text" id="program_ratio" class="readonly" readonly>
+        <div id="program_rank" class="ranking"></div>
+
+        <label>عوائد الاستدامة:</label>
+        <input type="number" id="sustain_income">
+
+        <label>مصاريف الاستدامة:</label>
+        <input type="number" id="sustain_expense">
+
+        <label>نسبة مصاريف الاستدامة للعوائد (%):</label>
+        <input type="text" id="sustain_ratio" class="readonly" readonly>
+        <div id="sustain_rank" class="ranking"></div>
+
+        <label>مصاريف جمع التبرعات:</label>
+        <input type="number" id="fundraising_expenses">
+
+        <label>إجمالي التبرعات:</label>
+        <input type="number" id="total_donations">
+
+        <label>نسبة جمع التبرعات للتبرعات (%):</label>
+        <input type="text" id="fundraising_ratio" class="readonly" readonly>
+        <div id="fundraising_rank" class="ranking"></div>
+
+        <label>النقد وما في حكمه:</label>
+        <input type="number" id="cash">
+
+        <label>الالتزامات المتداولة:</label>
+        <input type="number" id="liabilities">
+
+        <label>الأصول المقيدة:</label>
+        <input type="number" id="restricted_assets">
+
+        <label>نسبة السيولة (%):</label>
+        <input type="text" id="liquidity_ratio" class="readonly" readonly>
+        <div id="liquidity_rank" class="ranking"></div>
+      </div>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #eef9ee; border: 1px solid #cfc; border-radius: 8px;">
+      <h3>🔎 التقييم العام للحوكمة:</h3>
+      <p id="overall_score" style="font-size: 18px; font-weight: bold;">سيتم عرض التقييم هنا بعد إدخال البيانات</p>
+    </div>
+    </form>
+    
+  </div>
+
+  <script>
+    function calculateScores() {
+      let total = parseFloat(document.getElementById("total_expenses").value) || 0;
+      let admin = parseFloat(document.getElementById("admin_expenses").value) || 0;
+      let program = parseFloat(document.getElementById("program_expenses").value) || 0;
+      let sustain_income = parseFloat(document.getElementById("sustain_income").value) || 0;
+      let sustain_expense = parseFloat(document.getElementById("sustain_expense").value) || 0;
+      let fund_expense = parseFloat(document.getElementById("fundraising_expenses").value) || 0;
+      let donations = parseFloat(document.getElementById("total_donations").value) || 0;
+      let cash = parseFloat(document.getElementById("cash").value) || 0;
+      let liabilities = parseFloat(document.getElementById("liabilities").value) || 0;
+      let restricted = parseFloat(document.getElementById("restricted_assets").value) || 0;
+
+      function ratio(val, base) {
+        return base > 0 ? (val / base * 100).toFixed(2) : "0.00";
+      }
+
+      function rank(id, value, thresholds) {
+        let el = document.getElementById(id);
+        value = parseFloat(value);
+        if (value <= thresholds.excellent) {
+          el.innerHTML = "✅ ممتاز"; el.className = "ranking excellent";
+        } else if (value <= thresholds.average) {
+          el.innerHTML = "⚠ متوسط"; el.className = "ranking average";
+        } else {
+          el.innerHTML = "❌ ضعيف"; el.className = "ranking poor";
+        }
+      }
+
+      let adminRatio = ratio(admin, total);
+      document.getElementById("admin_ratio").value = adminRatio;
+      rank("admin_rank", adminRatio, { excellent: 15, average: 25 });
+
+      let programRatio = ratio(program, total);
+      document.getElementById("program_ratio").value = programRatio;
+      rank("program_rank", 100 - programRatio, { excellent: 40, average: 60 }); // Reverse logic
+
+      let sustainRatio = ratio(sustain_expense, sustain_income);
+      document.getElementById("sustain_ratio").value = sustainRatio;
+      rank("sustain_rank", sustainRatio, { excellent: 100, average: 150 });
+
+      let fundraisingRatio = ratio(fund_expense, donations);
+      document.getElementById("fundraising_ratio").value = fundraisingRatio;
+      rank("fundraising_rank", fundraisingRatio, { excellent: 20, average: 30 });
+
+      let liquidityRatio = ratio(cash, liabilities + restricted);
+      document.getElementById("liquidity_ratio").value = liquidityRatio;
+      rank("liquidity_rank", liquidityRatio, { excellent: 100, average: 80 });
+    }
+  
+    function overallRanking() {
+      let totalWeight = 5;
+      let totalScore = 0;
+
+      function getScore(val, thresholds) {
+        val = parseFloat(val);
+        if (val <= thresholds.excellent) return 3;
+        if (val <= thresholds.average) return 2;
+        return 1;
+      }
+
+      totalScore += getScore(document.getElementById("admin_ratio").value, { excellent: 15, average: 25 });
+      totalScore += getScore(100 - parseFloat(document.getElementById("program_ratio").value || 0), { excellent: 40, average: 60 });
+      totalScore += getScore(document.getElementById("sustain_ratio").value, { excellent: 100, average: 150 });
+      totalScore += getScore(document.getElementById("fundraising_ratio").value, { excellent: 20, average: 30 });
+      totalScore += getScore(document.getElementById("liquidity_ratio").value, { excellent: 100, average: 80 });
+
+      let avgScore = totalScore / totalWeight;
+      let text = "", color = "";
+      if (avgScore >= 2.7) {
+        text = "✅ التقييم العام: ممتاز";
+        color = "green";
+      } else if (avgScore >= 2) {
+        text = "⚠ التقييم العام: متوسط";
+        color = "orange";
+      } else {
+        text = "❌ التقييم العام: ضعيف";
+        color = "red";
+      }
+
+      const overall = document.getElementById("overall_score");
+      overall.textContent = text;
+      overall.style.color = color;
+    }
+
+    function calculateScores() {
+      let total = parseFloat(document.getElementById("total_expenses").value) || 0;
+      let admin = parseFloat(document.getElementById("admin_expenses").value) || 0;
+      let program = parseFloat(document.getElementById("program_expenses").value) || 0;
+      let sustain_income = parseFloat(document.getElementById("sustain_income").value) || 0;
+      let sustain_expense = parseFloat(document.getElementById("sustain_expense").value) || 0;
+      let fund_expense = parseFloat(document.getElementById("fundraising_expenses").value) || 0;
+      let donations = parseFloat(document.getElementById("total_donations").value) || 0;
+      let cash = parseFloat(document.getElementById("cash").value) || 0;
+      let liabilities = parseFloat(document.getElementById("liabilities").value) || 0;
+      let restricted = parseFloat(document.getElementById("restricted_assets").value) || 0;
+
+      function ratio(val, base) {
+        return base > 0 ? (val / base * 100).toFixed(2) : "0.00";
+      }
+
+      function rank(id, value, thresholds) {
+        let el = document.getElementById(id);
+        value = parseFloat(value);
+        if (value <= thresholds.excellent) {
+          el.innerHTML = "✅ ممتاز"; el.className = "ranking excellent";
+        } else if (value <= thresholds.average) {
+          el.innerHTML = "⚠ متوسط"; el.className = "ranking average";
+        } else {
+          el.innerHTML = "❌ ضعيف"; el.className = "ranking poor";
+        }
+      }
+
+      let adminRatio = ratio(admin, total);
+      document.getElementById("admin_ratio").value = adminRatio;
+      rank("admin_rank", adminRatio, { excellent: 15, average: 25 });
+
+      let programRatio = ratio(program, total);
+      document.getElementById("program_ratio").value = programRatio;
+      rank("program_rank", 100 - programRatio, { excellent: 40, average: 60 });
+
+      let sustainRatio = ratio(sustain_expense, sustain_income);
+      document.getElementById("sustain_ratio").value = sustainRatio;
+      rank("sustain_rank", sustainRatio, { excellent: 100, average: 150 });
+
+      let fundraisingRatio = ratio(fund_expense, donations);
+      document.getElementById("fundraising_ratio").value = fundraisingRatio;
+      rank("fundraising_rank", fundraisingRatio, { excellent: 20, average: 30 });
+
+      let liquidityRatio = ratio(cash, liabilities + restricted);
+      document.getElementById("liquidity_ratio").value = liquidityRatio;
+      rank("liquidity_rank", liquidityRatio, { excellent: 100, average: 80 });
+
+      overallRanking();
+    }
+    </script>
+
+</body>
+</html>
